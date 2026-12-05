@@ -308,6 +308,26 @@ testquality some_command --params.per_page -1 --params._with test
 
 This translates to API parameters: `{per_page: -1, _with: 'test'}`
 
+`-p name=value` is the short form, and the values go to the API as they are.
+
+#### Supported query parameters
+
+List commands accept these, and the API answers anything else with **400 Bad Request** (since ENG-151):
+
+| Parameter | Meaning |
+| --- | --- |
+| `per_page`, `page` | Page size and page. `per_page=-1` returns everything. |
+| `_with=a,b.c` | Include related records, up to three levels (`suite.test.step`). Names ignore case and `_`. |
+| `_sort=-a,b` | Sort by columns of the listed record; `-` sorts descending. |
+| `column=value` | Equal to. `column=null` matches empty values. |
+| `column-in=a,b` | Any of the listed values. |
+| `virtual.field=value` | Equal to, on a custom field. |
+| `case_type_id`, `case_type_id-in`, `case_type_id-not`, `case_type_id-not-in` | Tests by type, on test lists. |
+| `revision_log`, `revision_date`, `operation=delete` | History, as in the restore examples above. |
+| `archived_included`, `archived_only` | Include, or list only, archived records. |
+
+No longer supported: `_fields`, `_q`, `_limit`, `_offset`, `_config`, `_join_*`, and the `-lk`, `-not-lk`, `-not`, `-not-in`, `-gt`, `-st`, `-min` and `-max` operators (except the `case_type_id` forms above). Columns that hold secrets, such as passwords and tokens, can't be filtered or sorted on.
+
 ## Contributing (For Developers)
 
 If you want to contribute to the development of the TestQuality CLI itself:
